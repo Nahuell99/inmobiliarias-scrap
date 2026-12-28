@@ -11,7 +11,7 @@ export function baseDePrueba(): { db: Database.Database; dir: string; cerrar: ()
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "casas-"));
   const db = openDatabase(path.join(dir, "a.sqlite"));
   for (const key of Object.values(CRITERIO_KEY)) {
-    const valor = key === "precio_maximo_usd" ? 100_000 : 30;
+    const valor = key === "precio_maximo_usd" ? 100_000 : key === "gastos_compra_pct" ? 0.085 : 30;
     db.prepare("INSERT INTO criteria (key, label, value_number, valor_planilla) VALUES (?, ?, ?, ?)").run(key, key, valor, valor);
   }
   return { db, dir, cerrar: () => { db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };

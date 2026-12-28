@@ -2,15 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   costoConGastos,
   esCandidata,
+  CRITERIOS_EN_BLANCO,
   evaluar,
   otrosDatosAVerificar,
   otrosMotivos,
+  sinConfigurar,
   validarCriterios,
   type Criterios,
   type DatosEvaluables,
 } from "../src/domain/criteria.js";
+import { detectorDe, RASGOS_SUGERIDOS, textoDelAviso } from "../src/domain/rasgos.js";
 
 const CRITERIOS: Criterios = {
+  obligatorios: ["independiente", "habitable", "patio", "ampliable"],
+  minimos: {},
+  rasgos: [],
   precioMaximo: 150_000,
   libresPatioConfirmado: 40,
   libresSinPatio: 15,
@@ -110,4 +116,64 @@ it("separa lo que el motor no evalúa", () => {
   expect(esCandidata("Falta verificar", [])).toBe(true);
   expect(esCandidata("Falta verificar", motivos)).toBe(false);
   expect(esCandidata("Fuera de presupuesto", [])).toBe(false);
+});
+
+describe("criterios propios", () => {
+  const con = (cambios: Partial<Criterios>) => ({ ...CRITERIOS_EN_BLANCO, ...cambios });
+  const PILETA = { nombre: "Pileta", palabras: ["pileta"], excepto: [], obligatorio: true };
+
+  it("en blanco no descarta ninguna casa", () => {
+    expect(sinConfigurar(CRITERIOS_EN_BLANCO)).toBe(true);
+    expect(evaluar({ ...COMPLETA, independiente: "No", precio: 900_000 }, CRITERIOS_EN_BLANCO)).toMatchObject({
+      resultado: "Cumple según el aviso", entraEnPresupuesto: "Sin tope",
+    });
+  });
+
+  it("solo decide lo que se marcó como obligatorio", () => {
+    const ph = { ...COMPLETA, independiente: "No" };
+    expect(evaluar(ph, con({ obligatorios: ["habitable"] })).resultado).toBe("Cumple según el aviso");
+    expect(evaluar(ph, con({ obligatorios: ["habitable", "independiente"] })).resultado).toBe("No cumple");
+  });
+
+  it("los mínimos descartan, y sin el dato queda a verificar", () => {
+    const criterios = con({ minimos: { dormitorios: 3 } });
+    const dormitorios = (cuantos: number | null) => evaluar({ ...COMPLETA, dormitorios: cuantos }, criterios).resultado;
+    expect([dormitorios(3), dormitorios(2), dormitorios(null)]).toEqual(["Cumple según el aviso", "No cumple", "Falta verificar"]);
+  });
+
+  it("una característica obligatoria decide, y una informativa no", () => {
+    const casa = (pileta: string) => ({ ...COMPLETA, rasgos: { pileta } });
+    const resultados = ["Sí", "No", "No informa"].map((valor) => evaluar(casa(valor), con({ rasgos: [PILETA] })).resultado);
+    expect(resultados).toEqual(["Cumple según el aviso", "No cumple", "Falta verificar"]);
+    expect(evaluar(casa("No"), con({ rasgos: [{ ...PILETA, obligatorio: false }] })).resultado).toBe("Cumple según el aviso");
+  });
+
+  it("no deja guardar una característica vacía o repetida", () => {
+    expect(validarCriterios(con({ rasgos: [PILETA, { ...PILETA, nombre: "PILETA" }] }))).toHaveProperty("rasgos");
+    expect(validarCriterios(con({ rasgos: [{ ...PILETA, palabras: [] }] }))).toHaveProperty("rasgos");
+    expect(validarCriterios(con({ minimos: { banos: 0 } }))).toHaveProperty("banos");
+  });
+});
+
+describe("buscar una característica en el aviso", () => {
+  const pileta = detectorDe(RASGOS_SUGERIDOS[0]);
+  const lee = (texto: string) => pileta(textoDelAviso(null, texto));
+
+  it.each([
+    ["Parque con PILETA climatizada", "Sí"],
+    ["Fondo libre. Piscinas de natación y quincho", "Sí"],
+    ["Lavadero con pileta de lavar", "No informa"],
+    ["Mesada con pileta en acero. Al fondo, pileta de material", "Sí"],
+    ["Baño con inodoro, bidet, pileta", "No informa"],
+    ["Patio sin pileta", "No"],
+    ["No tiene pileta", "No"],
+    ["Amplio fondo con espacio para pileta", "A verificar"],
+    ["Posibilidad de construir una pileta", "A verificar"],
+    ["Quincho y parrilla", "No informa"],
+  ])("%s: %s", (texto, esperado) => expect(lee(texto)).toBe(esperado));
+
+  it("acepta tildes, plurales y frases de varias palabras", () => {
+    const detectar = detectorDe({ palabras: ["Galpón", "entrada de auto"], excepto: [] });
+    expect(["Dos galpones", "entrada  de autos", "galponcito"].map((texto) => detectar(textoDelAviso(null, texto)))).toEqual(["Sí", "Sí", "No informa"]);
+  });
 });

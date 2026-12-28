@@ -5,7 +5,7 @@ import path from "node:path";
 import { leerActualizaciones } from "../db/actualizaciones.js";
 import { openDatabase, ROOT_DIR } from "../db/client.js";
 import { ColaInvalida, moverCola } from "../db/cola.js";
-import { backupCriteria, recalculate, saveCriteria } from "../db/criteria.js";
+import { backupCriteria, recalculate, saveCriteria, sincronizarCriterios } from "../db/criteria.js";
 import { actualizarCola, leerCola, leerDirectorio } from "../db/directorio.js";
 import { decidirPar, DecisionInvalida, guardarDecisiones } from "../db/duplicados.js";
 import { patchProperty, saveMarks } from "../db/marks.js";
@@ -14,7 +14,9 @@ import { tomarTurno } from "../db/turno.js";
 import type { AccionCola } from "../domain/cola.js";
 import { validarCriterios } from "../domain/criteria.js";
 import { colaSchema, criteriosSchema, decisionSchema, propertyPatchSchema } from "../domain/schema.js";
-import { exportCatalog, leerDescripciones, loadCatalog, loadDetails, loadProperty } from "../export/catalog.js";
+import { leerDescripciones } from "../db/descripciones.js";
+import { empezarSinPlanilla } from "../import/sin-planilla.js";
+import { exportCatalog, loadCatalog, loadDetails, loadProperty } from "../export/catalog.js";
 
 const PORT = Number(process.env.CASA_API_PORT ?? 8787);
 const MAX_BODY = 1_000_000;
@@ -22,6 +24,13 @@ const MAX_DETALLES = 50;
 /** La app compilada con `npm run build`. Con `npm run dev` la sirve Vite. */
 const DIST = path.join(ROOT_DIR, "dist");
 const db = openDatabase();
+if (db.prepare("SELECT 1 FROM sources LIMIT 1").get() === undefined) empezarSinPlanilla(db);
+try {
+  if (sincronizarCriterios(db)) console.log("Se aplicaron los cambios de data/user/criterios.json");
+} catch (error) {
+  // Un error en el archivo no impide usar la app: siguen los criterios anteriores.
+  console.error((error as Error).message);
+}
 exportCatalog(db);
 
 class HttpError extends Error {

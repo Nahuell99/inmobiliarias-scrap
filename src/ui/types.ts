@@ -41,6 +41,8 @@ export type Filters = {
   novedad: string;
   nivelRevision: string;
   ubicacion: Ubicacion | "";
+  /** Claves de las características que la casa tiene que tener, separadas por comas. */
+  rasgos: string;
   soloShortlist: boolean;
   soloFavoritas: boolean;
   ocultarDescartadas: boolean;

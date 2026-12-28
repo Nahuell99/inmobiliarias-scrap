@@ -1,12 +1,13 @@
 import { openDatabase } from "../src/db/client.js";
-import { backupCriteria, loadCriteria, recalculate, saveCriteria } from "../src/db/criteria.js";
+import { backupCriteria, loadCriteria, recalculate, saveCriteria, sincronizarCriterios } from "../src/db/criteria.js";
 import { CRITERIO_CAMPOS, CRITERIO_KEY } from "../src/domain/criteria.js";
 import { exportCatalog } from "../src/export/catalog.js";
 
-// Sin argumentos recalcula. Con clave=valor cambia ese criterio antes:
+// Lee data/user/criterios.json y recalcula. Con clave=valor cambia ese criterio antes:
 //   npm run criteria:recalc -- precio_maximo_usd=80000
 const db = openDatabase();
 try {
+  sincronizarCriterios(db);
   const { actuales } = loadCriteria(db);
   for (const argument of process.argv.slice(2)) {
     const [key, raw] = argument.split("=");
@@ -25,7 +26,9 @@ try {
   exportCatalog(db);
 
   console.log(`Recalculadas ${summary.casas} casas con estos criterios:`);
-  for (const campo of CRITERIO_CAMPOS) console.log(`  ${CRITERIO_KEY[campo]}: ${actuales[campo]}`);
+  for (const campo of CRITERIO_CAMPOS) console.log(`  ${CRITERIO_KEY[campo]}: ${actuales[campo] ?? "sin tope"}`);
+  console.log(`  obligatorios: ${[...actuales.obligatorios, ...actuales.rasgos.filter((rasgo) => rasgo.obligatorio).map(({ nombre }) => nombre)].join(", ") || "ninguno"}`);
+  for (const [campo, minimo] of Object.entries(actuales.minimos)) console.log(`  ${campo}: ${minimo} o más`);
   console.log("\nResultado:");
   for (const [nombre, total] of Object.entries(summary.conteo)) console.log(`  ${nombre}: ${total}`);
   console.log("\nCambios:");

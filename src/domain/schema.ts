@@ -87,12 +87,21 @@ export const criterionSchema = z.looseObject({
   valueNumber: z.number().nullable(),
 });
 
+const frases = z.array(z.string().trim().max(80)).max(40).transform((lista) => lista.filter(Boolean));
+
 export const criteriosSchema = z.strictObject({
-  precioMaximo: z.number(),
+  precioMaximo: z.number().nullable(),
   libresPatioConfirmado: z.number(),
   libresSinPatio: z.number(),
   libresAmpliacion: z.number(),
   gastosCompraPct: z.number(),
+  obligatorios: z.array(z.enum(["independiente", "habitable", "patio", "ampliable"])).transform((lista) => [...new Set(lista)]),
+  minimos: z.strictObject({
+    ambientes: z.number(), dormitorios: z.number(), banos: z.number(), m2Cubiertos: z.number(), m2Terreno: z.number(),
+  }).partial(),
+  rasgos: z.array(
+    z.strictObject({ nombre: z.string().trim().max(60), palabras: frases, excepto: frases.default([]), obligatorio: z.boolean().default(false) }),
+  ),
 });
 
 const marcaTexto = z.string().max(10_000).nullable();

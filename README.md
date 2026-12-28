@@ -18,7 +18,7 @@ npm run update -- --todas
 npm start
 ```
 
-`import:seed` crea la base con los criterios iniciales y el directorio. `update -- --todas` lee todas las inmobiliarias por primera vez: va despacio a propósito y puede tardar más de una hora. Para probar con una sola, `npm run scrape -- --source archubi-propiedades`.
+`import:seed` crea la base con el directorio y los [criterios](#criterios) en blanco: después los elegís en la app. `update -- --todas` lee todas las inmobiliarias por primera vez: va despacio a propósito y puede tardar más de una hora. Para probar con una sola, `npm run scrape -- --source archubi-propiedades`.
 
 La app queda en `http://localhost:8787`. `npm start` la compila y la sirve: es la forma más rápida para usarla todos los días.
 
@@ -49,7 +49,7 @@ Lo que no se puede volver a leer de una web se copia además en archivos JSON:
 | `npm run import:seed` | Prepara la base. Si hay planilla, además la importa sin pisar lo que editaste |
 | `npm run geocode` | Ubica las casas sin punto propio. Usa el caché: no repite consultas |
 | `npm run geocode -- --reintentar` | Vuelve a consultar las direcciones que no se encontraron |
-| `npm run criteria:recalc` | Recalcula el resultado de todas las casas con los criterios guardados |
+| `npm run criteria:recalc` | Aplica `data/user/criterios.json` y recalcula el resultado de todas las casas |
 | `npm run criteria:recalc -- precio_maximo_usd=80000` | Cambia un criterio, lo guarda y recalcula |
 | `npm run criteria:report` | Compara el motor con la planilla y escribe `docs/fase-3-diferencias.md` |
 | `npm run scrape -- --source <id>` | Lee los avisos de una fuente y actualiza el catálogo |
@@ -70,7 +70,7 @@ Lo que no se puede volver a leer de una web se copia además en archivos JSON:
 
 Si ya tenías casas anotadas en una planilla con el formato que espera `src/import/seed.ts`, guardala con fórmulas e hipervínculos en `data/seed/catalogo-lanus-diciembre-2026.xlsx`. No se publica.
 
-`npm run import:seed` recupera las URLs reales de los hipervínculos, valida cada fila y escribe CSV derivados en `data/seed/`. Si una fila tiene un dato imposible, la importación se corta sin cambiar nada y dice cuál es. Sin planilla, la base arranca con los criterios iniciales.
+`npm run import:seed` recupera las URLs reales de los hipervínculos, valida cada fila y escribe CSV derivados en `data/seed/`. Si una fila tiene un dato imposible, la importación se corta sin cambiar nada y dice cuál es. Sin planilla, la base arranca con los criterios en blanco.
 
 ## Tus notas y marcas
 
@@ -80,17 +80,45 @@ Cada cambio se copia además en `data/user/marcas.json`. Si borrás `data/casa.s
 
 ## Criterios
 
-El botón "Criterios" abre el panel para cambiar el precio máximo, los m² libres de patio y ampliación, y el porcentaje de gastos. Antes de guardar muestra cuántas casas cambian de resultado.
+Cada uno define los suyos. Se guardan en `data/user/criterios.json`, que no se publica. Si el archivo no existe, se crea en blanco: sin tope de precio ni requisitos, así que ninguna casa queda descartada hasta que elijas.
+
+El botón "Criterios" abre el panel, y antes de guardar muestra cuántas casas cambian de resultado:
+
+- **Presupuesto.** Precio máximo, que se compara con el del aviso sin sumar gastos, y porcentaje de gastos.
+- **Qué tiene que cumplir.** Independiente (no PH), habitable, patio y ampliable. Solo deciden los que marques. También se ajustan los metros libres que confirman patio y ampliación.
+- **Mínimos.** Ambientes, dormitorios, baños, m² cubiertos y m² de terreno.
+- **Características que buscás.** Pileta, cochera, parrilla o lo que quieras. Cada una tiene un nombre, las palabras que cuentan ("pileta, piscina") y las frases que no ("pileta de lavar"). Si es obligatoria decide el resultado; si no, aparece en la ficha y como filtro.
+
+Una característica entiende plurales, tildes y negaciones: "sin pileta" es No, "espacio para pileta" queda A verificar, y si el aviso no la nombra, No informa.
+
+También se puede editar el archivo a mano. Se aplica al abrir la app o con `npm run criteria:recalc`:
+
+```json
+{
+  "precioMaximo": 120000,
+  "libresPatioConfirmado": 40,
+  "libresSinPatio": 15,
+  "libresAmpliacion": 80,
+  "gastosCompraPct": 0.085,
+  "obligatorios": ["independiente", "patio"],
+  "minimos": { "dormitorios": 3 },
+  "rasgos": [
+    { "nombre": "Pileta", "palabras": ["pileta", "piscina"], "excepto": ["pileta de lavar"], "obligatorio": true }
+  ]
+}
+```
+
+Lo que no nombres queda como estaba. Si hay un error, la app avisa en la consola y sigue con los criterios anteriores.
 
 El resultado se decide en este orden:
 
-1. Un requisito en "No": No cumple.
+1. Algo obligatorio en "No", o por debajo de un mínimo: No cumple.
 2. Sin precio publicado: Sin precio.
 3. Precio por encima del máximo: Fuera de presupuesto.
-4. Los cuatro requisitos en "Sí": Cumple según el aviso.
+4. Todo lo obligatorio en "Sí": Cumple según el aviso.
 5. Cualquier otro caso: Falta verificar.
 
-El máximo se compara con el precio del aviso, sin sumar gastos. Los criterios que cambies se copian en `data/user/criterios.json` y se mantienen al reimportar. "Valores de la planilla" vuelve a los originales, o a los iniciales si no hay planilla.
+"Valores originales" vuelve a los de la planilla, o a los criterios en blanco si no hay planilla.
 
 ## Actualización cotidiana
 

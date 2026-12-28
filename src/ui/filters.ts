@@ -30,6 +30,7 @@ export const EMPTY_FILTERS: Filters = {
   novedad: "",
   nivelRevision: "",
   ubicacion: "",
+  rasgos: "",
   soloShortlist: false,
   soloFavoritas: false,
   ocultarDescartadas: true,
@@ -96,6 +97,7 @@ const TEXT_PARAMS = {
   novedad: "novedad",
   nivelRevision: "nivel",
   ubicacion: "precision",
+  rasgos: "con",
 } as const satisfies Partial<Record<keyof Filters, string>>;
 
 type TextKey = keyof typeof TEXT_PARAMS;
@@ -176,6 +178,7 @@ export function applyFilters(
   /** Las descripciones, si ya se pidieron. Solo hacen falta para buscar. */
   descripciones: Descripciones | null = null,
 ): CatalogProperty[] {
+  const rasgos = clavesElegidas(filters);
   const words = fold(filters.q).split(" ").filter(Boolean);
   const filtered = properties.filter((property) => {
     if (vistaShortlist && !property.shortlist) return false;
@@ -195,6 +198,7 @@ export function applyFilters(
     if (filters.inmobiliaria && property.inmobiliaria !== filters.inmobiliaria) return false;
     if (filters.nivelRevision && property.nivelRevision !== filters.nivelRevision) return false;
     if (filters.ubicacion && property.ubicacion !== filters.ubicacion) return false;
+    if (!rasgos.every((clave) => property.rasgos[clave] === "Sí")) return false;
     if (filters.novedad && !NOVEDADES[filters.novedad]?.cumple(property)) return false;
     if (filters.fuente && !property.fuentes.includes(filters.fuente)) return false;
     if (!matchesMin(property.precio, filters.precioMin)) return false;
@@ -218,6 +222,8 @@ export function applyFilters(
   // La shortlist la armaste vos: ahí no se esconde ninguna.
   return sortProperties(filters.ocultarDuplicados && !vistaShortlist ? unaPorGrupo(filtered) : filtered, filters);
 }
+
+export const clavesElegidas = ({ rasgos }: Pick<Filters, "rasgos">): string[] => rasgos.split(",").filter(Boolean);
 
 /** No cambia el resultado de los criterios, pero evita consultar por una casa que ya no está. */
 export function noDisponible(property: CatalogProperty): string[] {

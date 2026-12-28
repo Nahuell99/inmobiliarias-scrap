@@ -358,4 +358,11 @@ export const MIGRATIONS: { id: string; sql: string }[] = [
       CREATE INDEX idx_listings_scrape_source ON listings(scrape_source_id);
     `,
   },
+  {
+    id: "007_rasgos",
+    sql: `
+      -- Lo que se encontró de cada característica propia, por clave.
+      ALTER TABLE properties ADD COLUMN rasgos_json TEXT;
+    `,
+  },
 ];

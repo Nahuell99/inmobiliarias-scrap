@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Criterios } from "../domain/criteria";
+import { cuantasCondiciones, type Criterios } from "../domain/criteria";
 import { fetchDetails } from "./api";
 import { esExacta } from "../domain/location";
 import { Explanation } from "./Explanation";
@@ -107,7 +107,7 @@ export function PropertyDetail({
           value={
             property.requisitosConfirmados === null
               ? NO_INFORMA
-              : `${property.requisitosConfirmados} de 4`
+              : `${property.requisitosConfirmados} de ${cuantasCondiciones(criterios)}`
           }
         />
         <Fact label="Independiente, no PH" value={textOrMissing(property.independiente)} />

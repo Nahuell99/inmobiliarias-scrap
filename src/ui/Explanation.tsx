@@ -1,4 +1,5 @@
-import type { Criterios } from "../domain/criteria";
+import { CAMPOS_MINIMOS, llegaAlMinimo, MINIMOS, type Criterios, type Requisito } from "../domain/criteria";
+import { claveDeRasgo } from "../domain/rasgos";
 import { formatNumber, moneyOrMissing, textOrMissing } from "./format";
 import type { CatalogProperty } from "./types";
 
@@ -10,11 +11,25 @@ export function Explanation({
   property: CatalogProperty;
   criterios: Criterios;
 }) {
+  // Lo que no es obligatorio se muestra igual, aclarando que no decidió nada.
+  const requisito = (clave: Requisito, nombre: string, motivo: string): [string, string | null, string] => [
+    nombre, property[clave], criterios.obligatorios.includes(clave) ? motivo : `${motivo} ${NO_DECIDE}`,
+  ];
   const items: [string, string | null, string][] = [
-    ["Independiente", property.independiente, independiente(property.independiente)],
-    ["Habitable", property.habitable, habitable(property.habitable)],
-    ["Patio", property.patio, patio(property, criterios)],
-    ["Ampliable", property.ampliable, ampliable(property, criterios)],
+    requisito("independiente", "Independiente", independiente(property.independiente)),
+    requisito("habitable", "Habitable", habitable(property.habitable)),
+    requisito("patio", "Patio", patio(property, criterios)),
+    requisito("ampliable", "Ampliable", ampliable(property, criterios)),
+    ...CAMPOS_MINIMOS.flatMap((campo): [string, string, string][] => {
+      const minimo = criterios.minimos[campo];
+      if (minimo === undefined) return [];
+      const tiene = property[campo];
+      return [[MINIMOS[campo], llegaAlMinimo(tiene, minimo), `${tiene === null ? "El aviso no lo dice" : `Tiene ${formatNumber(tiene)}`}; pediste ${formatNumber(minimo)} o más.`]];
+    }),
+    ...criterios.rasgos.map((rasgo): [string, string, string] => {
+      const valor = property.rasgos[claveDeRasgo(rasgo)] ?? "No informa";
+      return [rasgo.nombre, valor, rasgo.obligatorio ? RASGO[valor] : `${RASGO[valor]} ${NO_DECIDE}`];
+    }),
     ["Precio", property.entraEnPresupuesto, precio(property, criterios)],
   ];
   return (
@@ -42,6 +57,14 @@ export function Explanation({
     </>
   );
 }
+
+const NO_DECIDE = "No es obligatorio.";
+const RASGO: Record<string, string> = {
+  Sí: "El aviso lo nombra.",
+  No: "El aviso dice que no tiene.",
+  "A verificar": "El aviso habla de que se podría hacer.",
+  "No informa": "El aviso no lo nombra.",
+};
 
 function independiente(valor: string | null): string {
   if (valor === "Sí") return "El aviso indica lote propio.";
@@ -82,6 +105,7 @@ function ampliable({ ampliableSegunAviso, m2Libres }: CatalogProperty, criterios
 
 function precio({ precio: valor }: CatalogProperty, criterios: Criterios): string {
   if (valor === null) return "El aviso no publica precio.";
+  if (criterios.precioMaximo === null) return `${moneyOrMissing(valor)}. No elegiste un tope.`;
   const tope = moneyOrMissing(criterios.precioMaximo);
   return valor <= criterios.precioMaximo
     ? `${moneyOrMissing(valor)} entra en el tope de ${tope}.`

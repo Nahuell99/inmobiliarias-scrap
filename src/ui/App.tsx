@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { NavLink, useLocation, useSearchParams } from "react-router-dom";
-import type { Criterios } from "../domain/criteria";
+import { sinConfigurar, type Criterios } from "../domain/criteria";
 import { catalogChanged, decidePair, fetchCatalog, fetchDescriptions, patchProperty, saveCriteria } from "./api";
 import { FilterPanel } from "./FilterPanel";
 import { applyFilters, countActive, type Descripciones, parseFilters, paresUtiles, serializeFilters, uniqueSorted } from "./filters";
@@ -68,11 +68,11 @@ export function App() {
   const filters = useMemo(() => parseFilters(params, vistaShortlist), [params, vistaShortlist]);
   const selectedId = params.get("id") ? Number(params.get("id")) : null;
 
-  // El texto de los avisos se pide recién cuando se busca algo.
+  // El texto de los avisos se pide recién cuando se busca algo o se prueban criterios.
   const busca = filters.q.trim() !== "";
   useEffect(() => {
-    if (busca && !descripciones) fetchDescriptions().then(setDescripciones, () => undefined);
-  }, [busca, descripciones]);
+    if ((busca || criteriaOpen) && !descripciones) fetchDescriptions().then(setDescripciones, () => undefined);
+  }, [busca, criteriaOpen, descripciones]);
 
   // La clave deja afuera la casa elegida: abrir una ficha no vuelve a filtrar ni mueve el mapa.
   const filterKey = `${vistaShortlist}|${serializeFilters(filters, null, vistaShortlist)}`;
@@ -230,7 +230,7 @@ export function App() {
           </button>
         ) : null}
         <button type="button" className="toggle" onClick={() => setCriteriaOpen(true)}>
-          Criterios: hasta USD {formatNumber(catalog.criterios.precioMaximo)}
+          Criterios{catalog.criterios.precioMaximo === null ? "" : `: hasta USD ${formatNumber(catalog.criterios.precioMaximo)}`}
         </button>
         {vistaCasas ? (
           <>
@@ -261,6 +261,18 @@ export function App() {
         </p>
       ) : null}
 
+      {catalog.properties.length === 0 ? (
+        <p className="banner">Todavía no hay casas. Para traerlas, corré npm run update -- --todas y volvé a esta pestaña.</p>
+      ) : null}
+      {sinConfigurar(catalog.criterios) ? (
+        <p className="banner">
+          Todavía no elegiste tus criterios: por ahora ninguna casa queda descartada.{" "}
+          <button type="button" onClick={() => setCriteriaOpen(true)}>
+            Configurarlos
+          </button>
+        </p>
+      ) : null}
+
       <Suspense fallback={<main className="pagina">Cargando…</main>}>
         {vistaNovedades ? <NewsView onCatalogo={recargar} /> : null}
         {vistaDuplicados ? <DuplicatesView catalog={catalog} onDecide={decide} /> : null}
@@ -274,6 +286,7 @@ export function App() {
             <FilterPanel
               filters={filters}
               options={options}
+              rasgos={catalog.criterios.rasgos}
               vistaShortlist={vistaShortlist}
               total={visible.length}
               onChange={updateFilters}
@@ -320,7 +333,7 @@ export function App() {
 
       {criteriaOpen ? (
         <Suspense>
-          <CriteriaDialog catalog={catalog} onClose={closeCriteria} onSave={applyCriteria} />
+          <CriteriaDialog catalog={catalog} descripciones={descripciones} onClose={closeCriteria} onSave={applyCriteria} />
         </Suspense>
       ) : null}
     </div>

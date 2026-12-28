@@ -59,6 +59,8 @@ export type CatalogProperty = {
   /** Lo que dice el aviso. Null si depende de los metros libres. */
   patioSegunAviso: string | null;
   ampliableSegunAviso: string | null;
+  /** Las características propias que se buscaron en el texto, por clave. */
+  rasgos: Record<string, string>;
   notas: string | null;
   shortlist: boolean;
   shortlistOrden: number | null;

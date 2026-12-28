@@ -82,6 +82,9 @@ h3 {
 .filters button,
 .map-foot button,
 .map-ampliar,
+.banner button,
+.rasgo-pie button,
+.rasgos-sugeridos button,
 .criterios-pie button {
   border: 1px solid var(--line);
   background: #fff;
@@ -890,12 +893,62 @@ td[data-label] {
   margin: 14px 0;
 }
 
+.criterios fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.criterios legend {
+  padding: 0 8px 0 0;
+  font-weight: 700;
+}
+
+.criterios fieldset > .muted {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.criterios-minimos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.rasgo {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.rasgo-pie,
+.rasgos-sugeridos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.rasgo-pie button {
+  margin-left: auto;
+}
+
+.rasgos-sugeridos {
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+
 .criterio p {
   margin: 3px 0 0;
   font-size: 0.85rem;
 }
 
-.criterio input {
+.criterio input:not([type="checkbox"]) {
   margin-top: 3px;
 }
 

@@ -39,6 +39,19 @@
   "market_id": "lanus"
  },
  {
+  "id": "adrian-mitre-propiedades",
+  "nombre": "Adrián Mitre Propiedades",
+  "web": "https://www.adrianmitreprop.com.ar",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:23.845Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
+ },
+ {
   "id": "alberto-jose-gonzalez",
   "nombre": "Alberto José Gonzalez",
   "web": "https://www.albertogonzalezpropiedades.com/",
@@ -50,6 +63,19 @@
   "diagnostico": "Reconocida como BuscadorProp",
   "nota": null,
   "market_id": "lanus"
+ },
+ {
+  "id": "albisu-propiedades",
+  "nombre": "Albisu Propiedades",
+  "web": "https://www.inmobiliariaalbisu.com.ar",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:35:56.005Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "alfieri-propiedades",
@@ -507,6 +533,19 @@
   "market_id": "lanus"
  },
  {
+  "id": "di-marco-propiedades",
+  "nombre": "Di Marco Propiedades",
+  "web": "https://www.dimarcopropiedades.com",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:08.970Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
+ },
+ {
   "id": "diego-sibilia-servicios-inmobiliarios",
   "nombre": "Diego Sibilia Servicios Inmobiliarios",
   "web": "https://www.diegosibilia.com.ar/",
@@ -572,6 +611,19 @@
   "market_id": "lanus"
  },
  {
+  "id": "fandino-propiedades",
+  "nombre": "Fandiño Propiedades",
+  "web": "https://fandiprop.com.ar",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:01.489Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
+ },
+ {
   "id": "fernandez-gomez-inmobiliaria",
   "nombre": "Fernandez Gomez Inmobiliaria",
   "web": "https://www.fernandezgomez.com.ar/",
@@ -583,6 +635,19 @@
   "diagnostico": "Reconocida como BuscadorProp",
   "nota": null,
   "market_id": "lanus"
+ },
+ {
+  "id": "fernandez-gonzalez-propiedades",
+  "nombre": "Fernandez Gonzalez Propiedades",
+  "web": "https://www.fernandezgonzalez.com",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:34.036Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "fernando-zuco",
@@ -609,6 +674,19 @@
   "diagnostico": "Reconocida como BuscadorProp",
   "nota": null,
   "market_id": "lanus"
+ },
+ {
+  "id": "franco-propiedades",
+  "nombre": "Franco Propiedades",
+  "web": "https://www.francoprop.com.ar",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:28.384Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "g-rivas-propiedades",
@@ -642,7 +720,7 @@
   "web": "https://gambapropiedades.com.ar",
   "familia": "propia",
   "modo": "codigo",
-  "estado": "pendiente",
+  "estado": "completa",
   "adapter_id": "gamba",
   "diagnosticada_at": "2026-12-28T19:08:44.233Z",
   "diagnostico": "Reconocida como Gamba",
@@ -863,12 +941,25 @@
   "web": "https://www.lanzillottoprop.com.ar/",
   "familia": "tokko",
   "modo": "codigo",
-  "estado": "sin_acceso",
+  "estado": "completa",
   "adapter_id": "tokko",
   "diagnosticada_at": "2026-12-28T16:54:02.064Z",
   "diagnostico": "Reconocida como Tokko",
   "nota": null,
   "market_id": "lanus"
+ },
+ {
+  "id": "leandro-propiedades",
+  "nombre": "Leandro Propiedades",
+  "web": "https://www.leandropropiedades.com.ar",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:19.438Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "lesza-propiedades",
@@ -926,12 +1017,12 @@
   "id": "loredo-propiedades",
   "nombre": "Loredo Propiedades",
   "web": "https://www.loredopropiedades.com.ar/",
-  "familia": "propia",
-  "modo": "hibrido",
-  "estado": "pendiente",
-  "adapter_id": null,
-  "diagnosticada_at": "2026-12-28T19:08:49.769Z",
-  "diagnostico": "[\n  {\n    \"code\": \"invalid_value\",\n    \"values\": [\n      \"zonaprop\",\n      \"argenprop\",\n      \"buscadorprop\",\n      \"xintel\",\n      \"tokko\",\n      \"propia\",\n      \"argencasas\",\n      \"red_social\",\n      \"desconocida\"\n    ],\n    \"path\": [\n      \"familia\"\n    ],\n    \"message\": \"Invalid option: expected one of \\\"zonaprop\\\"|\\\"argenprop\\\"|\\\"buscadorprop\\\"|\\\"xintel\\\"|\\\"tokko\\\"|\\\"propia\\\"|\\\"argencasas\\\"|\\\"red_social\\\"|\\\"desconocida\\\"\"\n  }\n]",
+  "familia": "tecnogestion",
+  "modo": "codigo",
+  "estado": "parcial",
+  "adapter_id": "tecnogestion",
+  "diagnosticada_at": "2026-12-28T19:35:44.492Z",
+  "diagnostico": "Reconocida como Tecnogestión",
   "nota": null,
   "market_id": "lanus"
  },
@@ -1058,7 +1149,7 @@
   "web": "https://www.masonepropiedades.com/",
   "familia": "tokko",
   "modo": "codigo",
-  "estado": "sin_acceso",
+  "estado": "completa",
   "adapter_id": "tokko",
   "diagnosticada_at": "2026-12-28T16:54:07.207Z",
   "diagnostico": "Reconocida como Tokko",
@@ -1090,6 +1181,19 @@
   "diagnostico": "No es de una familia conocida",
   "nota": "Descartada para lectura: la web de la planilla es de la agencia que hace sitios (Grupo Todo). No se le encontró una propia.",
   "market_id": "lanus"
+ },
+ {
+  "id": "miguelez-propiedades",
+  "nombre": "Miguelez Propiedades",
+  "web": "http://www.miguelezpropiedades.com.ar",
+  "familia": "tecnogestion",
+  "modo": "codigo",
+  "estado": "parcial",
+  "adapter_id": "tecnogestion",
+  "diagnosticada_at": "2026-12-28T19:35:49.739Z",
+  "diagnostico": "Reconocida como Tecnogestión",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "mirna-guzman-bienes-raices",
@@ -1467,6 +1571,19 @@
   "diagnostico": "Reconocida como BuscadorProp",
   "nota": null,
   "market_id": "lanus"
+ },
+ {
+  "id": "villa-propiedades",
+  "nombre": "Villa Propiedades",
+  "web": "https://www.villapropiedades.com",
+  "familia": "buscadorprop",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "buscadorprop",
+  "diagnosticada_at": "2026-12-28T19:36:39.790Z",
+  "diagnostico": "Reconocida como BuscadorProp",
+  "nota": null,
+  "market_id": "lomas"
  },
  {
   "id": "villalba-hnos",

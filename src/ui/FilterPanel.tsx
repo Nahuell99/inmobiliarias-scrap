@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { UBICACIONES } from "../domain/location";
-import { emptyFilters, NOVEDADES, RESULTADO_ORDER } from "./filters";
+import { claveDeRasgo, type Rasgo } from "../domain/rasgos";
+import { clavesElegidas, emptyFilters, NOVEDADES, RESULTADO_ORDER } from "./filters";
 import { UBICACION_LABEL } from "./format";
 import type { Filters, SortKey } from "./types";
 
 type Props = {
   filters: Filters;
   options: { partidos: string[]; zonas: string[]; inmobiliarias: string[]; fuentes: string[]; niveles: string[] };
+  rasgos: Rasgo[];
   vistaShortlist: boolean;
   total: number;
   onChange: (filters: Filters) => void;
@@ -19,7 +21,7 @@ type FlagKey = { [K in keyof Filters]: Filters[K] extends boolean ? K : never }[
 
 const REQUISITO = ["Sí", "No", "A verificar"];
 
-export function FilterPanel({ filters, options, vistaShortlist, total, onChange, onClose }: Props) {
+export function FilterPanel({ filters, options, rasgos, vistaShortlist, total, onChange, onClose }: Props) {
   const patch = (partial: Partial<Filters>) => onChange({ ...filters, ...partial });
 
   const select = (key: TextKey, label: string, values: Option[], empty = "Cualquiera") => (
@@ -61,6 +63,22 @@ export function FilterPanel({ filters, options, vistaShortlist, total, onChange,
       {label}
     </label>
   );
+  const rasgo = ({ nombre }: Rasgo) => {
+    const clave = claveDeRasgo({ nombre });
+    const elegidas = clavesElegidas(filters);
+    return (
+      <label key={clave} className="check">
+        <input
+          type="checkbox"
+          checked={elegidas.includes(clave)}
+          onChange={({ target }) =>
+            patch({ rasgos: (target.checked ? [...elegidas, clave] : elegidas.filter((otra) => otra !== clave)).join(",") })
+          }
+        />
+        Con {nombre.toLowerCase()}
+      </label>
+    );
+  };
   const pair = (left: ReactNode, right: ReactNode) => (
     <div className="pair">
       {left}
@@ -116,6 +134,7 @@ export function FilterPanel({ filters, options, vistaShortlist, total, onChange,
         select("habitable", "Habitable", REQUISITO, "Todas"),
       )}
       {pair(select("patio", "Patio", REQUISITO, "Todas"), select("ampliable", "Ampliable", REQUISITO, "Todas"))}
+      {rasgos.map(rasgo)}
       {select("aptoCredito", "Apto crédito", ["Sí", "No", "No informa"])}
       {select(
         "ubicacion",

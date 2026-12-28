@@ -116,7 +116,7 @@ describe("importación de la planilla", () => {
 
     const file = path.join(dir, "criterios.json");
     backupCriteria(db, file);
-    expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ precioMaximo: 80_000 });
+    expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({ ...planilla, precioMaximo: 80_000 });
 
     saveCriteria(db, planilla);
     recalculate(db);
