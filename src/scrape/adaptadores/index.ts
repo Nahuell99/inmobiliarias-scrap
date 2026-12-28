@@ -7,6 +7,7 @@ import { buscadorprop } from "./buscadorprop.js";
 import { houzez } from "./houzez.js";
 import { mapaprop } from "./mapaprop.js";
 import { ramallo } from "./ramallo.js";
+import { retamales } from "./retamales.js";
 import { tecnogestion } from "./tecnogestion.js";
 import { tokko } from "./tokko.js";
 import { xintel } from "./xintel.js";
@@ -14,7 +15,7 @@ import { zonaprop } from "./zonaprop.js";
 
 /** Para sumar una familia alcanza con agregar su adaptador acá. */
 export const ADAPTADORES: Adaptador[] = [
-  zonaprop, buscadorprop, xintel, tokko, argencasas, houzez, mapaprop, ramallo, brick, tecnogestion, gamba, campisi,
+  zonaprop, buscadorprop, xintel, tokko, argencasas, houzez, mapaprop, ramallo, brick, tecnogestion, gamba, campisi, retamales,
 ];
 
 export function adaptadorPorId(id: string | null | undefined): Adaptador | null {

@@ -1365,6 +1365,19 @@
   "market_id": "lanus"
  },
  {
+  "id": "retamales",
+  "nombre": "Retamales",
+  "web": "https://jretamales.com.ar",
+  "familia": "propia",
+  "modo": "codigo",
+  "estado": "completa",
+  "adapter_id": "retamales",
+  "diagnosticada_at": "2026-12-28T20:11:30.557Z",
+  "diagnostico": "Reconocida como Retamales",
+  "nota": null,
+  "market_id": "lanus"
+ },
+ {
   "id": "reyes-propiedades",
   "nombre": "Reyes Propiedades",
   "web": "https://www.reyespropiedades.com/",

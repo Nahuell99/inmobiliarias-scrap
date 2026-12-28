@@ -1,10 +1,10 @@
 # Inmobiliarias mapeadas
 
-127 fuentes al 28/12/2026. Lo genera `npm run directorio`: no lo edites a mano. Para sumar una, mirá [Sumar una inmobiliaria](README.md#sumar-una-inmobiliaria).
+128 fuentes al 28/12/2026. Lo genera `npm run directorio`: no lo edites a mano. Para sumar una, mirá [Sumar una inmobiliaria](README.md#sumar-una-inmobiliaria).
 
 | Situación | Fuentes |
 | --- | --- |
-| Al día | 90 |
+| Al día | 91 |
 | Parcial | 7 |
 | Por Zonaprop | 3 |
 | Lista para leer | 1 |
@@ -17,13 +17,13 @@
 | BuscadorProp | 63 | 63 |
 | Sin reconocer | 18 | 0 |
 | Tokko | 17 | 17 |
-| Web propia | 11 | 6 |
+| Web propia | 12 | 7 |
 | Argencasas | 9 | 3 |
 | Zonaprop | 5 | 0 |
 | Xintel | 2 | 1 |
 | Tecnogestión | 2 | 0 |
 
-## Al día (90)
+## Al día (91)
 
 | Inmobiliaria | Partido | Sistema |
 | --- | --- | --- |
@@ -102,6 +102,7 @@
 | [Pérez Bounakis](https://www.perezbounakis.com.ar/propiedades/casas) | Lanús | BuscadorProp |
 | [Ramallo Propiedades](https://ramallopropiedades.com.ar/) | Lanús | Web propia |
 | [Rebeca Peri](https://www.rebecaperi.com.ar/casas-venta-lanus-partido) | Lanús | Argencasas |
+| [Retamales](https://jretamales.com.ar) | Lanús | Web propia |
 | [Reyes Propiedades](https://www.reyespropiedades.com/) | Lanús | Tokko |
 | [Roal Propiedades](https://www.roalpropiedades.com.ar/) | Lanús | BuscadorProp |
 | [Roberto Abraham Propiedades](https://www.robertoabraham.com.ar/Casas) | Lanús | Tokko |

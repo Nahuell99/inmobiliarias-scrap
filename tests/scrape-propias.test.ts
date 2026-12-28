@@ -4,6 +4,7 @@ import { sourceSchema } from "../src/domain/schema.js";
 import { leerListadoCampisi } from "../src/scrape/adaptadores/campisi.js";
 import { leerFichaGamba, leerListadoGamba } from "../src/scrape/adaptadores/gamba.js";
 import { ADAPTADORES, claveDeUrl } from "../src/scrape/adaptadores/index.js";
+import { leerFichaRetamales, leerListadoRetamales, retamales, tiposDeVivienda } from "../src/scrape/adaptadores/retamales.js";
 import { claveTecnogestion, leerFichaTecnogestion, tecnogestion, viviendasEnVenta } from "../src/scrape/adaptadores/tecnogestion.js";
 import { leerFichaTokko, leerListadoTokko } from "../src/scrape/adaptadores/tokko.js";
 import { Cliente } from "../src/scrape/cliente.js";
@@ -114,6 +115,55 @@ describe("Campisi", () => {
     expect(avisos[0]).toMatchObject({ direccion: "Melo 3600", partido: "Lanús", precio: 163000, m2Libres: 100, aptoCredito: "Sí" });
     expect(claveDeUrl("https://campisi.com.ar/propiedad/melo-3600/")).toBe("campisi.com.ar:melo-3600");
     expect(() => leerListadoCampisi("<html></html>", "C")).toThrow(CambioDeFormato);
+  });
+});
+
+describe("Retamales", () => {
+  const sitio = "https://jretamales.com.ar";
+  const ficha = (titulo: string, precio: string, datos: Record<string, string>, texto: string, mapa = "") =>
+    `<h2 class="prop-title">${titulo}</h2><span class="prop-price">${precio}</span><ul class="mylist">${Object.entries(datos).map(([nombre, valor]) =>
+      `<li><div class="info-label"><span class="pull-left">${nombre}</span><span class="qty">${valor}</span></div></li>`).join("")}</ul>
+      <div><h3>Property Description</h3><p>${texto}</p></div><div class="additional_features"><li>A RECICLAR</li></div><script>address: "${mapa}",</script>`;
+  const leer = (...args: Parameters<typeof ficha>) => avisoSchema.parse(leerFichaRetamales(ficha(...args), `${sitio}/property/x-1/`, "R"));
+
+  it("recorre solo los tipos que son vivienda y las casas en venta", async () => {
+    const tipo = (nombre: string) => `<loc>${sitio}/property-type/${nombre}/</loc>`;
+    const tarjeta = (nombre: string, operacion: string) =>
+      `<div class="holder"><span class="prop-tag"> ${operacion} </span><h3 class="prop-title"><a href="${sitio}/property/${nombre}/">x</a></h3></div>`;
+    const xml = tipo("local") + tipo("casa") + tipo("terrenos") + tipo("casa-tipo-ph");
+    expect(tiposDeVivienda(xml)).toEqual([`${sitio}/property-type/casa/`, `${sitio}/property-type/casa-tipo-ph/`]);
+    expect(leerListadoRetamales(tarjeta("a-1", "EN VENTA") + tarjeta("b-2", "EN ALQUILER")).enVenta).toEqual([`${sitio}/property/a-1/`]);
+
+    const paginas: Record<string, string> = {
+      [`${sitio}/wp-sitemap-taxonomies-property-type-1.xml`]: xml,
+      [`${sitio}/property-type/casa/`]: `${tarjeta("a-1", "EN VENTA")}<a class="next page-numbers" href="${sitio}/property-type/casa/page/2/"></a>`,
+      [`${sitio}/property-type/casa/page/2/`]: tarjeta("c-3", "EN VENTA"),
+      [`${sitio}/property-type/casa-tipo-ph/`]: tarjeta("a-1", "EN VENTA") + tarjeta("b-2", "EN ALQUILER"),
+    };
+    const cliente = { get: async (url: string) => ({ url, ref: url, cuerpo: paginas[url] ?? ficha("X 1", "$90.000", { "Listing type:": "EN VENTA" }, "") }) } as unknown as Cliente;
+    const claves: string[] = [];
+    for await (const { avisos } of retamales.listar({ id: "r", nombre: "R", web: sitio }, cliente)) claves.push(...avisos.map(({ clave }) => clave));
+    expect(claves).toEqual(["jretamales.com.ar:a-1", "jretamales.com.ar:c-3"]);
+  });
+
+  it("toma como dólares el precio de una venta, y no el de un alquiler", () => {
+    expect(leer("Mitre 145 Temperley", "$270.000", { "Listing type:": "EN VENTA", "Property type:": "Casa, Destacado, DUPLEX", Barrio: "Temperley Este" }, "")).toMatchObject({
+      operacion: "venta", tipo: "Dúplex / Tríplex", precio: 270000, moneda: "USD", precioTexto: "$270.000", direccion: "Mitre 145", zona: "Temperley", partido: "Lomas de Zamora",
+    });
+    expect(leer("Spano 644", "$900.000/month", { "Listing type:": "EN ALQUILER" }, "")).toMatchObject({ operacion: "alquiler", precio: null, moneda: "ARS" });
+  });
+
+  it("distingue si los M2 son del lote o de lo construido", () => {
+    const venta = { "Listing type:": "EN VENTA", "Property type:": "CHALET" };
+    const mapa = "Mamberti 1476, B1825BKW Lanús, Provincia de Buenos Aires";
+    expect(leer("Mamberti 1476", "$150.000", { ...venta, M2: "177" }, "Sobre un lote de terreno de 6.9 metros de frente por 25.75 metro de fondo", mapa)).toMatchObject({
+      m2Terreno: 177, m2Cubiertos: null, m2Libres: null, zona: "Lanús", partido: "Lanús", estado: "A RECICLAR",
+    });
+    expect(leer("Correa 255", "$1", { ...venta, M2: "661" }, "Lote de 13 metros de frente por 51 metros de fondo, con una superficie cubierta aproximada de 300 m2", "Correa 255 Temperley")).toMatchObject({
+      m2Terreno: 661, m2Cubiertos: 300, m2Libres: 361, zona: "Temperley", precio: null,
+    });
+    expect(leer("Formosa 1034", "$1", { ...venta, M2: "140" }, "Lote de 8,66 metros de frente x 13 metros de fondo")).toMatchObject({ m2Cubiertos: 140, m2Terreno: 112.6, m2Libres: null });
+    expect(() => leerFichaRetamales("<html></html>", `${sitio}/property/x-1/`, "R")).toThrow(CambioDeFormato);
   });
 });
 

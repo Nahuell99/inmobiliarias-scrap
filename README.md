@@ -171,7 +171,7 @@ npm run scrape -- --source carames-bienes-raices
 npm run scrape -- --source zonaprop --market lomas
 ```
 
-Hay adaptador para seis plataformas: Zonaprop, BuscadorProp, Xintel, Tokko, Argencasas y Tecnogestión. También para seis webs propias: Brick, Campisi, Gamba, Novo, Ramallo y Villalba. `npm run diagnose -- --todas` lista los `id` de cada fuente y su plataforma.
+Hay adaptador para seis plataformas: Zonaprop, BuscadorProp, Xintel, Tokko, Argencasas y Tecnogestión. También para siete webs propias: Brick, Campisi, Gamba, Novo, Ramallo, Retamales y Villalba. `npm run diagnose -- --todas` lista los `id` de cada fuente y su plataforma.
 
 Argencasas muestra 12 avisos por categoría y su `robots.txt` no permite pedir más. Si una inmobiliaria tiene más, la corrida queda parcial y los avisos ya conocidos se revisan uno por uno. Tecnogestión tiene un límite parecido: muestra 10 avisos por búsqueda.
 
