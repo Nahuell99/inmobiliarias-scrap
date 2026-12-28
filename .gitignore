@@ -1,0 +1,17 @@
+node_modules/
+dist/
+data/casa.sqlite
+data/casa.sqlite-journal
+data/casa.sqlite-wal
+data/casa.sqlite-shm
+data/raw/
+data/en-uso.lock
+data/export/
+*.log
+.DS_Store
+
+data/backups/
+
+# Datos de cada uno: no se publican
+data/*
+!data/fuentes.json

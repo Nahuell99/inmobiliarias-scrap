@@ -1,0 +1,61 @@
+{
+  "name": "comprar-casa",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Catalogo local de casas en venta, empezando por Lanus",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "import:seed": "tsx scripts/import-seed.ts",
+    "db:verify": "tsx scripts/verify-db.ts",
+    "geocode": "tsx scripts/geocode.ts",
+    "update": "tsx scripts/update.ts",
+    "update:lanus": "tsx scripts/update.ts --market lanus",
+    "update:lomas": "tsx scripts/update.ts --market lomas",
+    "scrape": "tsx scripts/scrape.ts",
+    "diagnose": "tsx scripts/diagnose.ts",
+    "source:add": "tsx scripts/source-add.ts",
+    "cola": "tsx scripts/cola.ts",
+    "criteria:recalc": "tsx scripts/criteria-recalc.ts",
+    "criteria:report": "tsx scripts/criteria-report.ts",
+    "export": "tsx scripts/export.ts",
+    "directorio": "tsx scripts/directorio.ts",
+    "publicar": "tsx scripts/publicar.ts",
+    "dev": "concurrently -k -n api,web \"tsx src/server/index.ts\" \"vite\"",
+    "start": "npm run build && tsx src/server/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && vite build"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.15.4",
+    "better-sqlite3": "^12.4.1",
+    "exceljs": "^4.4.0",
+    "maplibre-gl": "^6.23.1",
+    "node-html-parser": "^9.0.24",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.20.5",
+    "typescript": "~5.9.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    }
+  }
+}
